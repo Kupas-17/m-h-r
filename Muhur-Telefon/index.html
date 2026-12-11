@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mühür">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mühür</title>
+<style>
+:root{
+  --bg:#0b0b0d;--bg2:#101013;--panel:#141417;--panel2:#1a1a1e;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+  --text:#ede9e2;--muted:#8b867d;--faint:#5d5a55;
+  --gold:#c9a96e;--gold2:#e2c793;--goldbg:rgba(201,169,110,.10);
+  --danger:#d9776f;--warn:#d8ab57;--good:#9fbf8f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
+  background:radial-gradient(1200px 600px at 50% -200px,rgba(201,169,110,.07),transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- karşılama ekranları ---- */
+.screen{min-height:100vh}
+.center{display:flex;align-items:center;justify-content:center;padding:32px 22px}
+.gate{width:100%;max-width:380px;text-align:center}
+.crest{width:68px;height:68px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;color:var(--gold);
+  border:1px solid rgba(201,169,110,.45);background:radial-gradient(circle at 50% 30%,rgba(201,169,110,.16),transparent 70%)}
+.crest svg.i{width:28px;height:28px;stroke-width:1.3}
+.gate h1{font:400 32px/1.15 var(--serif);letter-spacing:.3px;margin:0 0 10px}
+.gate .lead{color:var(--muted);margin:0 0 30px;font-size:14.5px}
+.gate form{text-align:left}
+.rule{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 26px}
+.rule:before,.rule:after{content:"";flex:1;height:1px;background:var(--line)}
+label{display:block;font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:13px 14px;outline:none;transition:border-color .2s,background .2s}
+input:focus,select:focus,textarea:focus{border-color:rgba(201,169,110,.6);background:#121215}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+textarea{resize:vertical;min-height:80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:transparent;border-radius:999px;padding:10px 18px;white-space:nowrap;transition:.15s;font-size:14px}
+.btn:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.03)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:transparent;color:#1b1610;font-weight:600;letter-spacing:.2px}
+.btn.gold:hover{filter:brightness(1.06)}
+.btn.danger{color:var(--danger);border-color:rgba(217,119,111,.35)}
+.btn.block{width:100%;margin-top:26px;padding:14px}
+.btn.sm{padding:7px 13px;font-size:13px}
+.err{color:var(--danger);font-size:13px;min-height:19px;margin-top:12px}
+.fine{font-size:12.5px;color:var(--muted);margin-top:26px;line-height:1.6;text-align:center}
+.linkbtn{background:none;border:none;color:var(--gold);padding:0;font-size:inherit;border-bottom:1px solid rgba(201,169,110,.35)}
+.pwrow{display:flex;gap:8px;align-items:stretch}
+.pwrow input{flex:1;min-width:0}
+.sq{width:48px;flex:none;border:1px solid var(--line2);background:var(--bg2);border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.sq:hover{color:var(--gold)}
+.meter{display:flex;gap:5px;margin-top:10px}
+.meter i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.08);transition:background .25s}
+.meterlbl{font-size:12px;color:var(--muted);margin-top:6px;min-height:18px}
+
+/* ---- üst bar ---- */
+header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);background:rgba(11,11,13,.82);backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:760px;margin:0 auto;padding:14px 20px 0;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+.brand .seal{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--gold);border:1px solid rgba(201,169,110,.4)}
+.brand .seal svg.i{width:16px;height:16px}
+.brand h1{font:400 21px/1 var(--serif);margin:0;letter-spacing:.3px;white-space:nowrap}
+.tools{display:flex;gap:4px;align-items:center}
+.ib{width:40px;height:40px;border-radius:50%;border:none;background:transparent;color:var(--muted);display:grid;place-items:center;transition:.15s}
+.ib:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.tools .btn{margin-left:8px}
+.searchwrap{max-width:760px;margin:0 auto;padding:12px 20px 14px;position:relative}
+.searchwrap svg.i{position:absolute;left:34px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.searchwrap input{padding-left:44px;border-radius:999px;background:rgba(255,255,255,.035);border-color:var(--line)}
+
+main{max-width:760px;margin:0 auto;padding:22px 20px 80px}
+.summary{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:18px;color:var(--muted);font-size:13.5px}
+.summary .total{font:400 26px/1 var(--serif);color:var(--text);margin-right:2px}
+.summary button{background:none;border:none;padding:0;color:var(--muted);font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
+.summary button .dot{width:7px;height:7px;border-radius:50%}
+.summary button b{color:var(--text);font-weight:600}
+.summary button.on{color:var(--text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold)}
+.tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:none;padding:10px 0 12px;color:var(--muted);font-size:13.5px;white-space:nowrap;position:relative}
+.tab sup{color:var(--faint);font-size:10.5px;margin-left:3px}
+.tab.on{color:var(--text)}
+.tab.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold);border-radius:2px}
+
+/* ---- liste ---- */
+.list{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item+.item{border-top:1px solid var(--line)}
+.ihead{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;cursor:pointer;transition:background .15s}
+.ihead:hover{background:rgba(255,255,255,.02)}
+.mono{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font:400 19px/1 var(--serif);color:var(--gold2);
+  background:linear-gradient(160deg,#211e19,#15140f);border:1px solid rgba(201,169,110,.25)}
+.meta{flex:1;min-width:0}
+.ititle{font-weight:550;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag{width:7px;height:7px;border-radius:50%;flex:none}
+.chev{color:var(--faint);transition:transform .2s}
+.item.open .chev{transform:rotate(90deg);color:var(--gold)}
+.item.open{background:rgba(255,255,255,.015)}
+.detail{display:none;padding:0 16px 18px 72px}
+.item.open .detail{display:block}
+.drow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.drow:first-child{border-top:none}
+.dk{width:86px;flex:none;font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--faint)}
+.dv{flex:1;min-width:0;font-family:var(--mono);font-size:13.5px;overflow-wrap:anywhere}
+.dv.pw{letter-spacing:1px}
+.mini{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--muted);display:grid;place-items:center;flex:none}
+.mini:hover{color:var(--gold);background:var(--goldbg)}
+.mini svg.i{width:16px;height:16px}
+.warnline{font-size:12.5px;padding:8px 0 2px;display:flex;gap:8px;align-items:center}
+.notetxt{color:var(--muted);font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--sans)}
+.dactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+.empty h3{font:400 22px var(--serif);color:var(--text);margin:14px 0 6px}
+.empty .crest{width:56px;height:56px;margin-bottom:0}
+.fab{display:none}
+.install{display:flex;gap:12px;align-items:center;border:1px solid rgba(201,169,110,.3);background:var(--goldbg);border-radius:14px;padding:12px 14px;margin-bottom:18px;font-size:13.5px}
+.install span{flex:1}
+
+/* ---- pencereler ---- */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:22px;padding:0;width:min(500px,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.dlg{padding:26px 24px 24px}
+.dlg h3{font:400 24px/1.2 var(--serif);margin:0 0 4px}
+.dlg .sub{color:var(--muted);font-size:13.5px;margin:0}
+.grip{display:none}
+.dlgfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:26px}
+.row2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.genout{font-family:var(--mono);font-size:18px;letter-spacing:.5px;text-align:center;background:var(--bg2);border:1px solid rgba(201,169,110,.25);border-radius:14px;padding:18px 14px;overflow-wrap:anywhere;margin-top:18px;color:var(--gold2)}
+.range{display:flex;align-items:center;gap:14px;margin-top:6px}
+.range b{font:400 22px var(--serif);min-width:30px;text-align:right}
+input[type=range]{padding:0;border:none;background:none;accent-color:var(--gold);height:28px}
+.opts{margin-top:8px;border-top:1px solid var(--line)}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;margin:0;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer}
+.opt input{display:none}
+.sw{width:40px;height:24px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:.2s;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#d8d4cc;transition:.2s}
+.opt input:checked+.sw{background:var(--gold)}
+.opt input:checked+.sw:after{left:19px;background:#1b1610}
+.sect{padding:18px 0;border-top:1px solid var(--line)}
+.sect:first-of-type{border-top:none}
+.sect h4{font:400 18px var(--serif);margin:0 0 4px}
+.sect p{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.55}
+.sect input,.sect select{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#1f1e1b;border:1px solid rgba(201,169,110,.3);color:var(--text);
+  padding:11px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:100;font-size:13.5px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:640px){
+  html,body{font-size:16px}
+  input,select,textarea{font-size:16px}
+  .bar{padding:12px 14px 0}
+  .brand h1{font-size:20px}
+  .tools .btn{display:none}
+  .searchwrap{padding:10px 14px 12px}
+  .searchwrap svg.i{left:28px}
+  main{padding:18px 14px calc(110px + env(safe-area-inset-bottom))}
+  .detail{padding:0 14px 16px 14px}
+  .dk{width:74px}
+  .row2{grid-template-columns:1fr}
+  .fab{display:grid;place-items:center;position:fixed;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:none;z-index:10;
+       background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1b1610;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 6px rgba(11,11,13,.6)}
+  .fab svg.i{width:24px;height:24px;stroke-width:2}
+  #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-bottom:none;max-height:92vh;padding-bottom:env(safe-area-inset-bottom)}
+  dialog[open]{animation:sheet .26s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .grip{display:block;width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.16);margin:10px auto 0}
+  .dlg{padding:18px 20px 22px}
+  .dlgfoot .btn{flex:1}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l3 3M15 8l2 2"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="ic-eyeoff" viewBox="0 0 24 24"><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M3 3l18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="ic-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="ic-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="ic-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="ic-dice" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+</svg>
+
+<!-- Hata -->
+<section id="fatal" class="screen center hidden"><div class="gate">
+  <div class="crest"><svg class="i"><use href="#ic-lock"/></svg></div>
+  <h1>Mühür</h1><p class="lead" id="fatalMsg"></p>
+</div></section>
+
+<!-- İlk kurulum -->
+<section id="setup" class="screen center hidden"><div class="gate">
+  <div class="crest"><svg class="i"><use href="#ic-lock"/></svg></div>
+  <h1>Mühür</h1>
+  <p class="lead">Hesapların, mühürlü.</p>
+  <div class="rule">Ana parola belirle</div>
+  <form id="setupForm" autocomplete="off">
+    <label for="sp1">Ana parola</label>
+    <input id="sp1" type="password" autocomplete="new-password" required>
+    <div class="meter" id="spMeter"><i></i><i></i><i></i><i></i></div>
+    <div class="meterlbl" id="spLbl"></div>
+    <label for="sp2" style="margin-top:10px">Tekrar</label>
+    <input id="sp2" type="password" autocomplete="new-password" required>
+    <div class="err" id="setupErr"></div>
+    <button class="btn gold block" type="submit">Kasayı oluştur</button>
+  </form>
+  <p class="fine">Ana parolayı unutursan kayıtlar <b style="color:var(--text)">geri getirilemez</b>.<br>
+  Yedeğin var mı? <button class="linkbtn" id="setupRestore" type="button">Yedekten geri yükle</button></p>
+</div></section>
+
+<!-- Giriş -->
+<section id="login" class="screen center hidden"><div class="gate">
+  <div class="crest"><svg class="i"><use href="#ic-lock"/></svg></div>
+  <h1>Mühür</h1>
+  <p class="lead">Mühürlü. Açmak için ana parolanı gir.</p>
+  <form id="loginForm" autocomplete="off">
+    <label for="lp">Ana parola</label>
+    <input id="lp" type="password" autocomplete="current-password" required autofocus>
+    <div class="err" id="loginErr"></div>
+    <button class="btn gold block" type="submit" id="loginBtn" style="margin-top:8px">Mührü aç</button>
+  </form>
+</div></section>
+
+<!-- Kasa -->
+<section id="vault" class="screen hidden">
+  <header>
+    <div class="bar">
+      <div class="brand"><span class="seal"><svg class="i"><use href="#ic-lock"/></svg></span><h1>Mühür</h1></div>
+      <div class="tools">
+        <button class="ib" id="genBtn" title="Parola üret" aria-label="Parola üret"><svg class="i"><use href="#ic-key"/></svg></button>
+        <button class="ib" id="setBtn" title="Ayarlar ve yedek" aria-label="Ayarlar"><svg class="i"><use href="#ic-gear"/></svg></button>
+        <button class="ib" id="lockBtn" title="Kilitle" aria-label="Kilitle"><svg class="i"><use href="#ic-lock"/></svg></button>
+        <button class="btn gold sm" id="addBtn"><svg class="i"><use href="#ic-plus"/></svg>Yeni kayıt</button>
+      </div>
+    </div>
+    <div class="searchwrap"><svg class="i"><use href="#ic-search"/></svg><input id="search" type="search" placeholder="Hesap, kullanıcı adı veya not ara"></div>
+  </header>
+  <main>
+    <div class="install hidden" id="installBar"><span id="installTxt"></span><button class="btn gold sm" id="installBtn" type="button">Yükle</button><button class="ib" id="installX" type="button" aria-label="Kapat" style="width:32px;height:32px">✕</button></div>
+    <div class="summary" id="summary"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </main>
+  <button class="fab" id="fab" type="button" aria-label="Yeni kayıt"><svg class="i"><use href="#ic-plus"/></svg></button>
+</section>
+
+<!-- Kayıt -->
+<dialog id="entryDlg"><div class="grip"></div><form class="dlg" id="entryForm" autocomplete="off">
+  <h3 id="entryTitle">Yeni kayıt</h3>
+  <p class="sub">Bilgiler yalnızca bu cihazda, şifreli saklanır.</p>
+  <div class="row2">
+    <div><label for="fTitle">Hesap adı</label><input id="fTitle" required maxlength="120" placeholder="Instagram"></div>
+    <div><label for="fCat">Kategori</label><select id="fCat"></select></div>
+  </div>
+  <label for="fUrl">Adres</label>
+  <input id="fUrl" placeholder="instagram.com" maxlength="500" inputmode="url">
+  <label for="fUser">Kullanıcı adı · e-posta · telefon</label>
+  <input id="fUser" maxlength="300" autocomplete="off" autocapitalize="off">
+  <label for="fPass">Parola</label>
+  <div class="pwrow">
+    <input id="fPass" type="password" maxlength="500" autocomplete="new-password">
+    <button class="sq" type="button" id="fShow" aria-label="Göster"><svg class="i"><use href="#ic-eye"/></svg></button>
+    <button class="sq" type="button" id="fGen" aria-label="Parola üret"><svg class="i"><use href="#ic-key"/></svg></button>
+  </div>
+  <div class="meter" id="fMeter"><i></i><i></i><i></i><i></i></div>
+  <div class="meterlbl" id="fLbl"></div>
+  <label for="fNote">Not</label>
+  <textarea id="fNote" maxlength="3000" placeholder="Güvenlik sorusu, 2FA yedek kodlarının yeri…"></textarea>
+  <div class="dlgfoot">
+    <button class="btn" type="button" data-close>Vazgeç</button>
+    <button class="btn gold" type="submit">Kaydet</button>
+  </div>
+</form></dialog>
+
+<!-- Üretici -->
+<dialog id="genDlg"><div class="grip"></div><div class="dlg">
+  <h3>Parola üret</h3>
+  <p class="sub">Rastgele ve tahmin edilemez.</p>
+  <div class="genout" id="gOut"></div>
+  <label>Uzunluk</label>
+  <div class="range"><input id="gLen" type="range" min="8" max="64" value="20"><b id="gLenV">20</b></div>
+  <div class="opts">
+    <label class="opt">Küçük harf <input type="checkbox" id="gLow" checked><span class="sw"></span></label>
+    <label class="opt">Büyük harf <input type="checkbox" id="gUp" checked><span class="sw"></span></label>
+    <label class="opt">Rakam <input type="checkbox" id="gNum" checked><span class="sw"></span></label>
+    <label class="opt">Sembol <input type="checkbox" id="gSym" checked><span class="sw"></span></label>
+    <label class="opt">Benzer karakterleri çıkar (l 1 O 0) <input type="checkbox" id="gAmb"><span class="sw"></span></label>
+  </div>
+  <div class="dlgfoot">
+    <button class="btn" type="button" id="gNew"><svg class="i"><use href="#ic-dice"/></svg>Yenile</button>
+    <button class="btn" type="button" id="gCopy"><svg class="i"><use href="#ic-copy"/></svg>Kopyala</button>
+    <button class="btn gold hidden" type="button" id="gUse">Kullan</button>
+    <button class="btn" type="button" data-close id="gClose">Kapat</button>
+  </div>
+</div></dialog>
+
+<!-- Ayarlar -->
+<dialog id="setDlg"><div class="grip"></div><div class="dlg">
+  <h3>Ayarlar</h3>
+  <p class="sub" style="margin-bottom:8px">Yedek, güvenlik ve kasa yönetimi.</p>
+  <div class="sect">
+    <h4>Yedek al</h4>
+    <p>Şifreli bir yedek dosyası oluşturur; ana parolan olmadan açılamaz. Düzenli olarak al ve güvenli bir yerde sakla.</p>
+    <button class="btn gold sm" id="exportBtn" type="button">Şifreli yedek oluştur</button>
+  </div>
+  <div class="sect">
+    <h4>Yedekten içe aktar</h4>
+    <p>Başka bir cihazdan aldığın yedeği bu kasayla birleştirir.</p>
+    <button class="btn sm" id="importBtn" type="button">Yedek dosyası seç</button>
+  </div>
+  <div class="sect">
+    <h4>Ana parolayı değiştir</h4>
+    <form id="cpForm" autocomplete="off">
+      <input id="cpOld" type="password" placeholder="Mevcut ana parola" required>
+      <input id="cpNew" type="password" placeholder="Yeni ana parola (en az 8 karakter)" required>
+      <input id="cpNew2" type="password" placeholder="Yeni ana parola, tekrar" required>
+      <div class="err" id="cpErr"></div>
+      <button class="btn sm" type="submit">Değiştir</button>
+    </form>
+  </div>
+  <div class="sect">
+    <h4>Otomatik kilit</h4>
+    <select id="autoLock">
+      <option value="1">1 dakika hareketsizlikte</option>
+      <option value="5">5 dakika hareketsizlikte</option>
+      <option value="15">15 dakika hareketsizlikte</option>
+      <option value="0">Kapalı</option>
+    </select>
+  </div>
+  <div class="sect">
+    <h4 style="color:var(--danger)">Kasayı sil</h4>
+    <p>Bu cihazdaki tüm kayıtları kalıcı olarak siler.</p>
+    <button class="btn danger sm" id="wipeBtn" type="button">Tüm kasayı sil</button>
+  </div>
+  <div class="dlgfoot"><button class="btn" type="button" data-close>Kapat</button></div>
+</div></dialog>
+
+<!-- Yedek parolası -->
+<dialog id="impDlg"><div class="grip"></div><form class="dlg" id="impForm" autocomplete="off">
+  <h3>Yedeği aç</h3>
+  <p class="sub" id="impInfo">Bu yedeği oluştururken kullandığın ana parolayı gir.</p>
+  <label for="impPw">Yedeğin ana parolası</label>
+  <input id="impPw" type="password" required>
+  <div class="err" id="impErr"></div>
+  <div class="dlgfoot">
+    <button class="btn" type="button" data-close>Vazgeç</button>
+    <button class="btn gold" type="submit">Aç</button>
+  </div>
+</form></dialog>
+
+<input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+<div id="toast"></div>
+
+<script>
+"use strict";
+if(window.top!==window.self){document.documentElement.innerHTML="";throw new Error("frame");}
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const STORE = 'sifreKasasi.v1';
+const PREF = 'sifreKasasi.prefs';
+const ITER = 600000;
+const CATS = ['Sosyal medya','E-posta','Web sitesi','Uygulama','Oyun','Alışveriş','Banka/Finans','İş/Okul','Diğer'];
+
+let key = null, salt = null, vault = null;
+let activeCat = 'Tümü', issue = null, editingId = null, genTarget = null, pendingImport = null, importMode = 'merge';
+let openId = null;
+const revealed = new Set();
+
+/* ---------- yardımcılar ---------- */
+function toB64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+function fromB64(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function uid(){const a=crypto.getRandomValues(new Uint8Array(16));return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
+function el(tag, cls, text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function icon(name){const NS='http://www.w3.org/2000/svg';const s=document.createElementNS(NS,'svg');s.setAttribute('class','i');const u=document.createElementNS(NS,'use');u.setAttribute('href','#ic-'+name);s.append(u);return s;}
+function show(id){['fatal','setup','login','vault'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));}
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+function prefs(){try{return JSON.parse(localStorage.getItem(PREF))||{};}catch(e){return {};}}
+function setPref(k,v){const p=prefs();p[k]=v;try{localStorage.setItem(PREF,JSON.stringify(p));}catch(e){}}
+
+/* ---------- şifreleme ---------- */
+async function deriveKey(pw, s, iter){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:s, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function seal(k, s, v){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, k, enc.encode(JSON.stringify(v)));
+  return {app:'sifre-kasasi', v:1, iter:ITER, salt:toB64(s), iv:toB64(iv), data:toB64(ct), saved:new Date().toISOString()};
+}
+async function openBlob(blob, pw){
+  const s = fromB64(blob.salt);
+  const k = await deriveKey(pw, s, blob.iter || ITER);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.iv)}, k, fromB64(blob.data));
+  const v = JSON.parse(dec.decode(pt));
+  if(!v || !Array.isArray(v.entries)) throw new Error('bozuk');
+  return {key:k, salt:s, vault:v};
+}
+function validBlob(b){return b && typeof b==='object' && typeof b.salt==='string' && typeof b.iv==='string' && typeof b.data==='string';}
+function loadBlob(){try{const r=localStorage.getItem(STORE);const b=r?JSON.parse(r):null;return validBlob(b)?b:null;}catch(e){return null;}}
+async function persist(){ localStorage.setItem(STORE, JSON.stringify(await seal(key, salt, vault))); }
+
+/* ---------- parola gücü ---------- */
+function strength(p){
+  if(!p) return {score:0, label:''};
+  let pool=0;
+  if(/[a-zçğıöşü]/.test(p)) pool+=29;
+  if(/[A-ZÇĞİÖŞÜ]/.test(p)) pool+=29;
+  if(/\d/.test(p)) pool+=10;
+  if(/[^A-Za-z0-9çğıöşüÇĞİÖŞÜ]/.test(p)) pool+=33;
+  let bits = p.length * Math.log2(pool||1);
+  if(/^(.)\1+$/.test(p)) bits = 4;
+  if(/^(123|1234|12345|123456|qwerty|password|parola|sifre|şifre)/i.test(p)) bits = Math.min(bits, 20);
+  if(bits < 40) return {score:1, label:'Zayıf', color:'var(--danger)'};
+  if(bits < 60) return {score:2, label:'Orta', color:'var(--warn)'};
+  if(bits < 80) return {score:3, label:'İyi', color:'var(--good)'};
+  return {score:4, label:'Güçlü', color:'var(--gold)'};
+}
+function meter(input, bar, lbl){
+  const st = strength(input.value);
+  [...bar.children].forEach((b,i)=>b.style.background = i<st.score ? st.color : '');
+  lbl.textContent = st.label ? st.label : '';
+  lbl.style.color = st.color || '';
+}
+
+/* ---------- parola üretici ---------- */
+function randInt(n){
+  const max = Math.floor(4294967296 / n) * n; const a = new Uint32Array(1);
+  do { crypto.getRandomValues(a); } while (a[0] >= max);
+  return a[0] % n;
+}
+function generate(){
+  const amb = $('#gAmb').checked;
+  const strip = s => amb ? s.replace(/[lI1O0o]/g,'') : s;
+  const sets = [];
+  if($('#gLow').checked) sets.push(strip('abcdefghijklmnopqrstuvwxyz'));
+  if($('#gUp').checked) sets.push(strip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
+  if($('#gNum').checked) sets.push(strip('0123456789'));
+  if($('#gSym').checked) sets.push('!@#$%^&*()-_=+[]{};:,.?');
+  if(!sets.length){ $('#gLow').checked = true; return generate(); }
+  const len = +$('#gLen').value, all = sets.join('');
+  const out = sets.map(s => s[randInt(s.length)]);
+  while(out.length < len) out.push(all[randInt(all.length)]);
+  for(let i=out.length-1;i>0;i--){const j=randInt(i+1);[out[i],out[j]]=[out[j],out[i]];}
+  return out.join('');
+}
+function refreshGen(){ $('#gLenV').textContent = $('#gLen').value; $('#gOut').textContent = generate(); }
+
+/* ---------- pano ---------- */
+let clipT;
+async function copy(text, what){
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){
+    const t=el('textarea');t.value=text;document.body.appendChild(t);t.select();
+    try{document.execCommand('copy');}catch(_){}
+    t.remove();
+  }
+  toast(what+' kopyalandı · 30 sn sonra silinecek');
+  clearTimeout(clipT);
+  clipT = setTimeout(()=>{ navigator.clipboard && navigator.clipboard.writeText('').catch(()=>{}); }, 30000);
+}
+
+/* ---------- otomatik kilit ---------- */
+let idleT;
+function resetIdle(){
+  clearTimeout(idleT);
+  if(!key) return;
+  const m = +(prefs().autoLock ?? 5);
+  if(m > 0) idleT = setTimeout(()=>{ lock(); toast('Hareketsizlik nedeniyle kilitlendi'); }, m*60000);
+}
+['mousemove','keydown','click','touchstart','scroll'].forEach(ev=>document.addEventListener(ev, resetIdle, {passive:true}));
+
+/* ---------- ekranlar ---------- */
+function lock(){
+  key = null; salt = null; vault = null; revealed.clear(); openId = null; issue = null;
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  $('#list').replaceChildren(); $('#search').value = '';
+  $('#lp').value = ''; $('#loginErr').textContent = '';
+  clearTimeout(idleT);
+  show(loadBlob() ? 'login' : 'setup');
+  setTimeout(()=>$('#lp').focus(), 50);
+}
+function openVault(r){
+  key = r.key; salt = r.salt; vault = r.vault;
+  show('vault'); render(); resetIdle();
+}
+
+$('#sp1').addEventListener('input', ()=>meter($('#sp1'), $('#spMeter'), $('#spLbl')));
+$('#setupForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const p1=$('#sp1').value, p2=$('#sp2').value, err=$('#setupErr');
+  if(p1.length < 8) return err.textContent='Ana parola en az 8 karakter olmalı.';
+  if(p1 !== p2) return err.textContent='Parolalar aynı değil.';
+  err.textContent='';
+  const s = crypto.getRandomValues(new Uint8Array(16));
+  const k = await deriveKey(p1, s, ITER);
+  key=k; salt=s; vault={entries:[], created:Date.now()};
+  try{ await persist(); }catch(ex){ err.textContent='Kaydedilemedi: tarayıcı depolaması kapalı olabilir.'; return; }
+  $('#sp1').value=$('#sp2').value='';
+  openVault({key:k, salt:s, vault});
+  toast('Kasan hazır');
+});
+
+let fails = 0;
+$('#loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const blob = loadBlob(), btn=$('#loginBtn'), err=$('#loginErr');
+  if(!blob){ show('setup'); return; }
+  btn.disabled = true; btn.textContent='Açılıyor…'; err.textContent = '';
+  try{
+    const r = await openBlob(blob, $('#lp').value);
+    fails = 0; $('#lp').value='';
+    openVault(r);
+  }catch(ex){
+    fails++;
+    err.textContent = 'Ana parola yanlış.';
+    await new Promise(res=>setTimeout(res, Math.min(fails,5)*600));
+  }finally{ btn.disabled = false; btn.textContent='Mührü aç'; }
+});
+
+/* ---------- liste ---------- */
+function siteUrl(u){
+  if(!u) return null; u=u.trim();
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u)) u='https://'+u;
+  try{const x=new URL(u); return (x.protocol==='https:'||x.protocol==='http:')?x.href:null;}catch(e){return null;}
+}
+function render(){
+  if(!vault) return;
+  const es = vault.entries;
+  const counts = {}; es.forEach(e=>{ if(e.password) counts[e.password]=(counts[e.password]||0)+1; });
+  const isWeak = e => e.password && strength(e.password).score<=1;
+  const isReused = e => e.password && counts[e.password]>1;
+  const weak = es.filter(isWeak).length, reused = es.filter(isReused).length;
+  if(issue==='weak' && !weak) issue=null;
+  if(issue==='reused' && !reused) issue=null;
+
+  // özet
+  const sm=$('#summary'); sm.replaceChildren();
+  const tot=el('span'); tot.append(el('span','total',String(es.length)), document.createTextNode(' hesap')); sm.append(tot);
+  const ib=(n,txt,color,key)=>{
+    if(!n) return;
+    const b=el('button',issue===key?'on':''); const d=el('span','dot'); d.style.background=color;
+    b.append(d, el('b',null,String(n)), document.createTextNode(' '+txt));
+    b.onclick=()=>{issue = issue===key?null:key; render();}; sm.append(b);
+  };
+  ib(weak,'zayıf parola','var(--danger)','weak');
+  ib(reused,'tekrar kullanılan','var(--warn)','reused');
+
+  // sekmeler
+  if(activeCat!=='Tümü' && !es.some(e=>e.category===activeCat)) activeCat='Tümü';
+  const tabs=$('#tabs'); tabs.replaceChildren();
+  ['Tümü',...CATS].forEach(c=>{
+    const n = c==='Tümü'?es.length:es.filter(e=>e.category===c).length;
+    if(c!=='Tümü' && !n) return;
+    const b=el('button','tab'+(activeCat===c?' on':''),c); b.append(el('sup',null,String(n)));
+    b.onclick=()=>{activeCat=c;render();}; tabs.append(b);
+  });
+  tabs.classList.toggle('hidden', !es.length);
+
+  const q=$('#search').value.trim().toLocaleLowerCase('tr');
+  const shown = es.filter(e=>(activeCat==='Tümü'||e.category===activeCat) &&
+      (!issue || (issue==='weak'?isWeak(e):isReused(e))) &&
+      (!q || [e.title,e.username,e.url,e.note,e.category].join(' ').toLocaleLowerCase('tr').includes(q)))
+    .sort((a,b)=>a.title.localeCompare(b.title,'tr'));
+
+  const list=$('#list'); list.replaceChildren();
+  if(!shown.length){
+    const em=el('div','empty');
+    if(!es.length){
+      const c=el('div','crest'); c.append(icon('lock')); em.append(c, el('h3',null,'Kasan henüz boş'),
+        el('div',null,'İlk hesabını eklemek için “Yeni kayıt”a dokun.'));
+    } else em.append(el('div',null,'Aramana uyan kayıt yok.'));
+    list.append(em); return;
+  }
+  const panel=el('div','list');
+  for(const e of shown){
+    const item=el('div','item'+(openId===e.id?' open':''));
+    const head=el('div','ihead'); head.setAttribute('role','button'); head.tabIndex=0;
+    const mono=el('div','mono',(e.title.trim()[0]||'?').toLocaleUpperCase('tr'));
+    const meta=el('div','meta'); meta.append(el('div','ititle',e.title), el('div','isub',e.username || e.category));
+    head.append(mono, meta);
+    if(isWeak(e)||isReused(e)){ const f=el('span','flag'); f.style.background=isWeak(e)?'var(--danger)':'var(--warn)'; f.title=isWeak(e)?'Zayıf parola':'Tekrar kullanılan parola'; head.append(f); }
+    if(e.password){
+      const cp=el('button','mini'); cp.type='button'; cp.title='Parolayı kopyala'; cp.setAttribute('aria-label','Parolayı kopyala'); cp.append(icon('copy'));
+      cp.onclick=ev=>{ev.stopPropagation(); copy(e.password,'Parola');}; head.append(cp);
+    }
+    const ch=el('span','chev'); ch.append(icon('chev')); head.append(ch);
+    const toggle=()=>{ openId = openId===e.id ? null : e.id; render(); };
+    head.onclick=toggle; head.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();} };
+    item.append(head);
+
+    if(openId===e.id){
+      const d=el('div','detail');
+      const row=(k,v,cls,btns)=>{const r=el('div','drow'); r.append(el('span','dk',k), el('span','dv '+(cls||''),v)); (btns||[]).forEach(b=>r.append(b)); d.append(r);};
+      const mini=(ic,label,fn)=>{const b=el('button','mini');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.append(icon(ic));b.onclick=fn;return b;};
+      row('Kategori', e.category, 'notetxt', []);
+      if(e.url){ const h=siteUrl(e.url); row('Adres', e.url, '', h?[mini('ext','Siteyi aç',()=>window.open(h,'_blank','noopener,noreferrer'))]:[]); }
+      if(e.username) row('Kullanıcı', e.username, '', [mini('copy','Kullanıcı adını kopyala',()=>copy(e.username,'Kullanıcı adı'))]);
+      if(e.password){
+        const vis=revealed.has(e.id);
+        row('Parola', vis?e.password:'•'.repeat(Math.min(e.password.length,12)), 'pw', [
+          mini(vis?'eyeoff':'eye', vis?'Gizle':'Göster', ()=>{vis?revealed.delete(e.id):revealed.add(e.id);render();}),
+          mini('copy','Parolayı kopyala',()=>copy(e.password,'Parola'))]);
+        if(isWeak(e)){const w=el('div','warnline');w.style.color='var(--danger)';w.textContent='Bu parola zayıf; daha uzun ve karışık bir parola önerilir.';d.append(w);}
+        if(isReused(e)){const w=el('div','warnline');w.style.color='var(--warn)';w.textContent='Bu parola başka bir hesapta da kullanılıyor.';d.append(w);}
+      }
+      if(e.note){ const r=el('div','drow'); r.append(el('span','dk','Not'), el('span','notetxt',e.note)); d.append(r); }
+      const acts=el('div','dactions');
+      const ed=el('button','btn sm'); ed.type='button'; ed.append(icon('edit'), document.createTextNode('Düzenle')); ed.onclick=()=>openEntry(e);
+      const del=el('button','btn sm danger'); del.type='button'; del.append(icon('trash'), document.createTextNode('Sil'));
+      del.onclick=async()=>{
+        if(!confirm('“'+e.title+'” kaydı silinsin mi? Bu geri alınamaz.')) return;
+        vault.entries=vault.entries.filter(x=>x.id!==e.id); openId=null; await persist(); render(); toast('Kayıt silindi');
+      };
+      acts.append(ed, del); d.append(acts);
+      item.append(d);
+    }
+    panel.append(item);
+  }
+  list.append(panel);
+}
+$('#search').addEventListener('input', render);
+
+/* ---------- kayıt penceresi ---------- */
+CATS.forEach(c=>{const o=el('option',null,c);o.value=c;$('#fCat').append(o);});
+function setShow(on){ const p=$('#fPass'); p.type=on?'text':'password'; const b=$('#fShow'); b.replaceChildren(icon(on?'eyeoff':'eye')); }
+function openEntry(e){
+  editingId = e ? e.id : null;
+  $('#entryTitle').textContent = e ? 'Kaydı düzenle' : 'Yeni kayıt';
+  $('#fTitle').value = e?e.title:''; $('#fCat').value = e?e.category:(activeCat!=='Tümü'?activeCat:'Sosyal medya');
+  $('#fUrl').value = e?e.url||'':''; $('#fUser').value = e?e.username||'':'';
+  $('#fPass').value = e?e.password||'':''; $('#fNote').value = e?e.note||'':'';
+  setShow(false);
+  meter($('#fPass'),$('#fMeter'),$('#fLbl'));
+  $('#entryDlg').showModal();
+  if(!matchMedia('(pointer:coarse)').matches) $('#fTitle').focus();
+}
+$('#fPass').addEventListener('input',()=>meter($('#fPass'),$('#fMeter'),$('#fLbl')));
+$('#fShow').onclick=()=>setShow($('#fPass').type==='password');
+$('#fGen').onclick=()=>openGen($('#fPass'));
+$('#entryForm').addEventListener('submit', async ev=>{
+  ev.preventDefault();
+  const data={title:$('#fTitle').value.trim(),category:$('#fCat').value,url:$('#fUrl').value.trim(),
+    username:$('#fUser').value.trim(),password:$('#fPass').value,note:$('#fNote').value.trim(),updatedAt:Date.now()};
+  if(!data.title) return;
+  if(editingId){ const i=vault.entries.findIndex(x=>x.id===editingId); if(i>-1) vault.entries[i]={...vault.entries[i],...data}; openId=editingId; }
+  else { const id=uid(); vault.entries.push({id,createdAt:Date.now(),...data}); openId=id; }
+  await persist(); $('#entryDlg').close(); render(); toast('Kaydedildi');
+});
+$('#addBtn').onclick=()=>openEntry(null);
+$('#fab').onclick=()=>openEntry(null);
+
+/* ---------- üretici ---------- */
+function openGen(target){
+  genTarget = target||null;
+  $('#gUse').classList.toggle('hidden', !genTarget);
+  $('#gClose').classList.toggle('hidden', !!genTarget);
+  refreshGen(); $('#genDlg').showModal();
+}
+['#gLen','#gLow','#gUp','#gNum','#gSym','#gAmb'].forEach(s=>$(s).addEventListener('input',refreshGen));
+$('#gNew').onclick=refreshGen;
+$('#gCopy').onclick=()=>copy($('#gOut').textContent,'Parola');
+$('#gUse').onclick=()=>{ if(genTarget){genTarget.value=$('#gOut').textContent;genTarget.dispatchEvent(new Event('input'));} $('#genDlg').close(); };
+$('#genBtn').onclick=()=>openGen(null);
+
+/* ---------- ayarlar ---------- */
+$('#setBtn').onclick=()=>{ $('#autoLock').value=String(prefs().autoLock ?? 5); $('#cpErr').textContent=''; $('#setDlg').showModal(); };
+$('#lockBtn').onclick=lock;
+$('#autoLock').onchange=e=>{ setPref('autoLock', +e.target.value); resetIdle(); toast('Kaydedildi'); };
+
+$('#exportBtn').onclick=async()=>{
+  await persist();
+  const name='muhur-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+  const blob=new Blob([localStorage.getItem(STORE)],{type:'application/json'});
+  try{
+    const file=new File([blob],name,{type:'application/json'});
+    if(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Mühür yedeği'});
+      toast('Şifreli yedek paylaşıldı'); return;
+    }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  const a=el('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Şifreli yedek indirildi');
+};
+function pickBackup(mode){ importMode=mode; $('#fileIn').value=''; $('#fileIn').click(); }
+$('#importBtn').onclick=()=>pickBackup('merge');
+$('#setupRestore').onclick=()=>pickBackup('restore');
+$('#fileIn').addEventListener('change', async ()=>{
+  const f=$('#fileIn').files[0]; if(!f) return;
+  try{ const b=JSON.parse(await f.text()); if(!validBlob(b)) throw 0; pendingImport=b; }
+  catch(e){ toast('Bu dosya geçerli bir kasa yedeği değil'); return; }
+  $('#impPw').value=''; $('#impErr').textContent='';
+  $('#impInfo').textContent = importMode==='restore'
+    ? 'Yedeği oluştururken kullandığın ana parolayı gir. Kasa bundan sonra bu parolayla açılacak.'
+    : 'Yedeği oluştururken kullandığın ana parolayı gir.';
+  $('#impDlg').showModal();
+});
+$('#impForm').addEventListener('submit', async ev=>{
+  ev.preventDefault();
+  $('#impErr').textContent='';
+  let r;
+  try{ r = await openBlob(pendingImport, $('#impPw').value); }
+  catch(e){ $('#impErr').textContent='Parola yanlış veya yedek bozuk.'; return; }
+  $('#impDlg').close();
+  if(importMode==='restore'){
+    key=r.key; salt=r.salt; vault=r.vault; await persist(); openVault({key,salt,vault}); toast('Yedek geri yüklendi');
+    return;
+  }
+  let added=0, updated=0;
+  for(const e of r.vault.entries){
+    if(!e || !e.id || !e.title) continue;
+    const i=vault.entries.findIndex(x=>x.id===e.id);
+    if(i<0){ vault.entries.push(e); added++; }
+    else if((e.updatedAt||0) > (vault.entries[i].updatedAt||0)){ vault.entries[i]=e; updated++; }
+  }
+  await persist(); render(); $('#setDlg').close();
+  toast(added+' kayıt eklendi, '+updated+' güncellendi');
+});
+
+$('#cpForm').addEventListener('submit', async ev=>{
+  ev.preventDefault();
+  const err=$('#cpErr'), o=$('#cpOld').value, n=$('#cpNew').value, n2=$('#cpNew2').value;
+  if(n.length<8) return err.textContent='Yeni ana parola en az 8 karakter olmalı.';
+  if(n!==n2) return err.textContent='Yeni parolalar aynı değil.';
+  err.textContent='';
+  try{ await openBlob(loadBlob(), o); }catch(e){ err.textContent='Mevcut ana parola yanlış.'; return; }
+  const s=crypto.getRandomValues(new Uint8Array(16));
+  key=await deriveKey(n,s,ITER); salt=s; await persist();
+  $('#cpOld').value=$('#cpNew').value=$('#cpNew2').value='';
+  toast('Ana parola değiştirildi');
+});
+
+$('#wipeBtn').onclick=()=>{
+  const ans=prompt('Tüm kayıtlar kalıcı olarak silinecek. Onaylamak için SİL yaz:');
+  if(ans && ans.trim().toLocaleUpperCase('tr')==='SİL'){ localStorage.removeItem(STORE); lock(); toast('Kasa silindi'); }
+};
+
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close(); }));
+
+/* ---------- başlat ---------- */
+(function init(){
+  if(!window.crypto || !crypto.subtle){
+    $('#fatalMsg').textContent='Bu tarayıcı güvenli şifrelemeyi desteklemiyor. Güncel Chrome, Edge, Safari veya Firefox ile aç.';
+    return show('fatal');
+  }
+  try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); }
+  catch(e){
+    $('#fatalMsg').textContent='Tarayıcı depolaması kapalı (gizli pencere olabilir). Normal bir pencerede aç.';
+    return show('fatal');
+  }
+  lock();
+
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let deferred=null;
+  const bar=$('#installBar');
+  if(!standalone && !prefs().hideInstall && location.protocol==='https:'){
+    if(ios){
+      $('#installTxt').textContent='Uygulama gibi kullanmak için Safari’de Paylaş → “Ana Ekrana Ekle”.';
+      $('#installBtn').classList.add('hidden'); bar.classList.remove('hidden');
+    }
+    window.addEventListener('beforeinstallprompt', e=>{
+      e.preventDefault(); deferred=e;
+      $('#installTxt').textContent='Mühür’ü uygulama olarak yükleyebilirsin.';
+      bar.classList.remove('hidden');
+    });
+  }
+  $('#installBtn').onclick=async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred=null; bar.classList.add('hidden'); };
+  $('#installX').onclick=()=>{ setPref('hideInstall',true); bar.classList.add('hidden'); };
+  window.addEventListener('appinstalled',()=>bar.classList.add('hidden'));
+})();
+</script>
+</body>
+</html>
